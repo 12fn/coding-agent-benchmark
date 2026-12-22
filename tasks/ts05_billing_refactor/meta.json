@@ -1,0 +1,8 @@
+{
+  "id": "ts05_billing_refactor",
+  "lang": "typescript",
+  "difficulty": "medium",
+  "category": "behavior-preserving refactor",
+  "summary": "Extract shared billing calculations while preserving invoices and receipts.",
+  "timeout_s": 15
+}

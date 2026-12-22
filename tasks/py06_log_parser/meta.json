@@ -1,0 +1,8 @@
+{
+  "id": "py06_log_parser",
+  "lang": "python",
+  "difficulty": "easy",
+  "category": "parser",
+  "summary": "Parse service log lines and preserve message text.",
+  "timeout_s": 15
+}

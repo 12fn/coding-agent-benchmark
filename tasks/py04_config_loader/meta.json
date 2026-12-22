@@ -1,0 +1,8 @@
+{
+  "id": "py04_config_loader",
+  "lang": "python",
+  "difficulty": "easy",
+  "category": "bug fix",
+  "summary": "Apply explicit environment overrides to service settings.",
+  "timeout_s": 15
+}

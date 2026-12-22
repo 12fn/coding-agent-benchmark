@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{booktabs,graphicx,microtype,caption,enumitem,xcolor}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{.45em}\setlength{\parindent}{0pt}
+\setlist{itemsep=.2em,topsep=.2em}
+\title{\textbf{Three open models in eleven coding tools}\\[.3em]\large A test of whether single-GPU models can run coding agents}
+\author{Finnegan Norris}
+\date{22 December 2026 \quad\textperiodcentered\quad Internal draft, not peer reviewed}
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+We gave three open-weight models of 30--35 billion parameters the same 18 programming tasks inside 11 coding tools, each model served from one GPU. Out of 198 runs per model, Muse Glimmer 1.5 solved 188, Inkling 2 Mini 182 and Qwen4 35B 176. Two things account for most of the misses: one task with a hidden integer-overflow case, and one tool, Aider, which gives the model no tools to call and suited none of the three. Without those two, the scores are 170, 169 and 161 out of 170. Qwen4 was the fastest and Muse the slowest. Some model and tool pairs failed outright until we worked around faults in how tool calls were streamed. Each combination ran once, so small gaps are not meaningful, and the tasks are too easy to separate the two best models.
+\end{abstract}
+
+\section{What to take from this}
+\begin{itemize}
+\item \textbf{All three models can drive real coding tools from one GPU.} Outside Aider, each solved between 89\% and 99\% of its runs. Avoid Aider with them.
+\item \textbf{For a coding-agent demo, start with Muse.} It solved every task in 8 of the 11 tools. Expect about a minute and a half per task.
+\item \textbf{If speed matters more, use Qwen4,} which took a median of 35 seconds against 92 for Muse, but missed more.
+\item \textbf{Test the exact pairing of model, server and tool.} Goose failed with Qwen4 until we repaired the stream between them (Section~\ref{sec:pairs}).
+\item \textbf{Set a limit on output length.} The longest runs were single replies that would not stop (Section~\ref{sec:runaway}).
+\end{itemize}
+
+\section{Method}
+\textbf{Models.} Muse Glimmer 1.5 30B (NVFP4 weights), Inkling 2 Mini (NVFP4 and MXFP8) and Qwen4 35B-A3B (FP8). Each was served alone by vLLM on one RTX PRO 6000 capped at 300\,W, with a 131,072-token context, its own default reasoning setting and no speculative decoding. Muse defaults to a high reasoning effort (\texttt{xhigh}), which may explain part of its longer times.
+
+\textbf{Tools.} Aider, Claude Code (connected directly and through LiteLLM), Cline, Codex, Continue, Goose, mini-SWE-agent, OpenCode, OpenHands and Qwen Code. Versions are in the appendix.
+
+\textbf{Tasks.} Seven in Python, six in TypeScript and five in Go: small repositories with a written specification, a few visible tests and a larger set of hidden ones. A run counts as solved only if every test passes. All 18 reference solutions pass and all 18 starting repositories fail.
+
+\textbf{Running.} Every run took place in a container that could reach the model and nothing else. Up to four tasks ran at once and shared the GPU, so the times are what a small group would see, not a single user. A run was stopped after 25 minutes, and whatever it had written was still graded. No run was seen looking for the hidden tests.
+
+\section{Results}
+\begin{table}[h]\centering\small
+\caption{Tasks solved out of 18, and median seconds per task. One run per cell. The last row is the extra Aider run, not counted in the totals.}\label{tab:tools}
+\begin{tabular}{@{}c@{}}\hspace{9.2em}\textit{Solved}\hspace{7.2em}\textit{Median time (s)}\\[.2em]\input{tab-tools}\end{tabular}
+\end{table}
+
+\subsection{Two causes explain most misses}
+\textbf{The overflow task.} In \texttt{go05\_dispatch\_manifest} the program groups records into batches under a size limit. The natural check, \emph{current size plus next size is over the limit}, overflows when sizes are close to the largest integer. The task says only that sizes fit in a Go \texttt{int}, so the hidden test is fair, though real data would rarely trigger it. Muse handled it in 8 of 11 tools. Inkling and Qwen4 never did. Every failure on this task was that one test.
+
+\textbf{Aider.} The other tools let a model read files and run commands step by step. Aider does not. It wants the finished edit written out as text in the reply. It also expects a person to add files to the conversation, while our prompt told the model that nobody would answer questions.
+
+We first thought that conflict explained the low scores, so we ran Aider again with the source files already loaded (last row of Table~\ref{tab:tools}). It did not explain them. Muse rose from 10 to 15, but Inkling fell from 13 to 11 and Qwen4 from 15 to 14: 40 solved out of 54, against 38 before. Of the 14 failures in the second run:
+\begin{itemize}
+\item 6 were replies that never finished or filled the whole context (Section~\ref{sec:runaway});
+\item 4 ended without sending an edit, usually after announcing a next step such as looking at a file;
+\item 3 were the overflow task;
+\item 1 was an ordinary coding mistake.
+\end{itemize}
+These models seem to be tuned to work through tool calls, and they often went wrong without them.
+
+
+\begin{table}[h]\centering\small
+\caption{Solved runs with those two causes removed.}\label{tab:robust}\input{tab-robust}
+\end{table}
+
+Table~\ref{tab:robust} is the most useful summary. Muse's lead over Inkling comes entirely from the overflow task. With it removed they are level, and Qwen4 is a few points behind with misses spread over six tasks.
+
+\begin{figure}[h]\centering\includegraphics[width=.8\linewidth]{../figures/misses-by-task.pdf}
+\caption{Failed runs by task. The six tasks not shown were solved by every model in every tool.}\label{fig:miss}\end{figure}
+
+\subsection{Speed}
+\begin{figure}[h]\centering\includegraphics[width=.8\linewidth]{../figures/time-by-tool.pdf}
+\caption{Median time per task. Dots are offset slightly so that none is hidden.}\label{fig:time}\end{figure}
+Muse took longer than Qwen4 in every tool (Figure~\ref{fig:time}). The choice of tool matters too: Muse needed a median of 77 seconds in OpenCode and 142 in OpenHands. The three models wrote about the same amount in a typical run (Table~\ref{tab:cost}), so the difference seems to be how fast each one generates, not how much.
+
+\begin{table}[h]\centering\small
+\caption{Effort per run, all 11 tools.}\label{tab:cost}\input{tab-cost}
+\end{table}
+
+\subsection{Pairings that broke}\label{sec:pairs}
+\begin{itemize}
+\item \textbf{Goose with Qwen4.} The server sent the name and the arguments of one tool call as two entries in a single streamed chunk. Goose dropped the arguments. In a trivial connection test it made 513 calls with nothing in them. We added a small proxy that joins the two entries, and Goose's Qwen4 score depends on it.
+\item \textbf{Continue with this server setting.} Continue stops silently when vLLM runs with \texttt{-{}-enable-force-include-usage}. The proxy removes the extra field for Continue only.
+\end{itemize}
+Both faults lie between a tool and the server, not in the model. Anyone who pairs them without a fix will hit the same thing. The other nine set-ups needed no such fix.
+
+\subsection{Replies that would not stop}\label{sec:runaway}
+Twelve runs, counting the second Aider run, went wrong in the same way. In eight, a single reply had not finished when the 25-minute limit arrived. In the other four, the model spent about 128,000 tokens, filled its context and returned nothing. Eleven of the twelve were in Aider and one was Muse in Cline, whose code was already correct by then and passed. It happened to Inkling seven times, Qwen4 three times and Muse twice. A cap on output tokens would have ended all of these sooner.
+
+\section{How far to trust this}
+\begin{itemize}
+\item \textbf{One run per cell.} Model output varies between runs. A gap of one or two tasks inside a tool is not evidence of anything, and the runs are not independent, because the same 18 tasks repeat across tools.
+\item \textbf{The tasks are close to the ceiling.} Muse and Inkling solved almost everything apart from one task. Harder tasks are needed to rank them.
+\item \textbf{The tasks are ours.} They were written for this test with the help of AI and are small. They are not a sample of any team's real work.
+\item \textbf{One task was corrected after the runs.} \texttt{py02\_schema\_validation} did not say where a missing field should be reported, so both readings now count for every model. This turned three failures into passes, two for Qwen4 and one for Inkling. The original grades are in the data.
+\item \textbf{Quantised weights and one server version.} Other formats, server versions or reasoning settings could change the results.
+\item \textbf{No frontier model for comparison.} We did not run one through the same tools.
+\end{itemize}
+
+\section{What comes next}
+Repeat runs to measure variation, harder tasks to separate the top two, a lower reasoning setting for Muse to see how much time it saves, and the public coding benchmarks (SWE-bench, LiveCodeBench, Aider polyglot, BFCL), which are installed but not yet run.
+
+\appendix
+\section{Versions and data}
+\small
+vLLM 0.36.0rc1.dev396; Aider 0.86.2; Claude Code 2.1.353; Cline 3.0.77; Codex 0.177.4; Continue 1.5.47; Goose 1.64.0; LiteLLM 1.114.1; mini-SWE-agent 3.1.0; OpenCode 1.19.6; OpenHands 1.16.0; Qwen Code 0.30.6. Muse was loaded with its embedding table converted to BF16 without loss, because this vLLM build could not read the original format.
+
+\texttt{data/runs.csv} has one row per run, \texttt{analysis/build.py} rebuilds every table and figure from it, and \texttt{tasks/} holds the tasks with their hidden tests. The tasks, test harness, analysis and this text were produced with AI agents (mainly Claude) under the author's direction. Nobody outside the project has checked the results.
+
+\begin{table}[h]\centering\small
+\caption{Solved runs per task, out of 11 tools.}\input{tab-tasks}
+\end{table}
+\end{document}

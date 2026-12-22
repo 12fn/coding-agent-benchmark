@@ -1,0 +1,8 @@
+{
+  "id": "go02_worker_pool",
+  "lang": "go",
+  "difficulty": "hard",
+  "category": "Go concurrency",
+  "summary": "Run bounded parallel work with ordered results and cancellation.",
+  "timeout_s": 60
+}

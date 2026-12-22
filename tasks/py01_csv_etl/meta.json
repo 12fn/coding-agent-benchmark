@@ -1,0 +1,8 @@
+{
+  "id": "py01_csv_etl",
+  "lang": "python",
+  "difficulty": "medium",
+  "category": "multi-file change",
+  "summary": "Summarize order exports by region.",
+  "timeout_s": 15
+}

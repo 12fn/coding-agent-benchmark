@@ -1,0 +1,8 @@
+{
+  "id": "ts06_tags_cli",
+  "lang": "typescript",
+  "difficulty": "easy",
+  "category": "CLI tool",
+  "summary": "Add a standard-input CLI for tag frequency summaries.",
+  "timeout_s": 15
+}

@@ -1,0 +1,8 @@
+{
+  "id": "py05_sql_builder",
+  "lang": "python",
+  "difficulty": "easy",
+  "category": "feature addition",
+  "summary": "Build parameterized inventory queries with filters and limits.",
+  "timeout_s": 15
+}

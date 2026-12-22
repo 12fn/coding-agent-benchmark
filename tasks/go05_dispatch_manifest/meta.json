@@ -1,0 +1,8 @@
+{
+  "id": "go05_dispatch_manifest",
+  "lang": "go",
+  "difficulty": "medium",
+  "category": "multi-file change",
+  "summary": "Batch tenant records under byte and count limits and emit a JSON manifest.",
+  "timeout_s": 60
+}

@@ -1,0 +1,8 @@
+{
+  "id": "go04_storage_size",
+  "lang": "go",
+  "difficulty": "medium",
+  "category": "parser",
+  "summary": "Parse exact binary storage sizes with fractional units.",
+  "timeout_s": 60
+}

@@ -1,0 +1,8 @@
+{
+  "id": "go03_stream_merge",
+  "lang": "go",
+  "difficulty": "medium",
+  "category": "Go concurrency",
+  "summary": "Fan in event streams while honoring closure and cancellation.",
+  "timeout_s": 60
+}

@@ -1,0 +1,8 @@
+{
+  "id": "go01_uptime_windows",
+  "lang": "go",
+  "difficulty": "easy",
+  "category": "bug fix",
+  "summary": "Avoid double-counting overlapping service uptime intervals.",
+  "timeout_s": 60
+}

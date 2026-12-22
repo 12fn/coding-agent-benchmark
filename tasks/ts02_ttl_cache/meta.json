@@ -1,0 +1,8 @@
+{
+  "id": "ts02_ttl_cache",
+  "lang": "typescript",
+  "difficulty": "hard",
+  "category": "feature addition",
+  "summary": "Combine least-recently-used eviction with per-entry expiration.",
+  "timeout_s": 15
+}

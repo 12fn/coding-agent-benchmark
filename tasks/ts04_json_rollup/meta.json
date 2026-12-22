@@ -1,0 +1,8 @@
+{
+  "id": "ts04_json_rollup",
+  "lang": "typescript",
+  "difficulty": "easy",
+  "category": "bug fix",
+  "summary": "Roll up active JSON events by normalized source.",
+  "timeout_s": 15
+}

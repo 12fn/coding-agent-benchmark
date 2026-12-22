@@ -1,0 +1,8 @@
+{
+  "id": "ts01_retry_backoff",
+  "lang": "typescript",
+  "difficulty": "medium",
+  "category": "feature addition",
+  "summary": "Retry transient operations with capped exponential backoff.",
+  "timeout_s": 15
+}

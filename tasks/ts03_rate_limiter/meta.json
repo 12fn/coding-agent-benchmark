@@ -1,0 +1,8 @@
+{
+  "id": "ts03_rate_limiter",
+  "lang": "typescript",
+  "difficulty": "medium",
+  "category": "feature addition",
+  "summary": "Refill independent request token buckets with a supplied clock.",
+  "timeout_s": 15
+}

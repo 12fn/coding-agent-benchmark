@@ -1,0 +1,8 @@
+{
+  "id": "py03_text_chunker",
+  "lang": "python",
+  "difficulty": "medium",
+  "category": "feature addition",
+  "summary": "Chunk retrieval documents with overlapping windows and source offsets.",
+  "timeout_s": 15
+}
